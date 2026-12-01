@@ -1,30 +1,402 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr-CA">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>CRM · NFC Sherbrooke</title>
+<meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0B1220">
 <meta name="apple-mobile-web-app-title" content="CRM NFC">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>CRM NFC Sherbrooke</title>
 <style>
-  :root { --fond:#0B1220; --texte:#FFFFFF; --gris:#B8C0D0; --bleu:#3B82F6; }
-  html, body { margin:0; min-height:100%; background:var(--fond); color:var(--texte); font:16px/1.5 -apple-system, "Segoe UI", Roboto, sans-serif; }
-  main { min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:24px 16px; box-sizing:border-box; }
-  img { width:72px; height:72px; border-radius:16px; margin-bottom:16px; }
-  h1 { font-size:22px; margin:0 0 8px; }
-  p { color:var(--gris); margin:0 0 16px; max-width:360px; }
-  a.bouton { display:inline-block; background:var(--bleu); color:#fff; text-decoration:none; font-weight:600; padding:14px 22px; border-radius:12px; }
+:root{
+  --navy:#0B1220; --ink:#1B2333; --muted:#667085; --line:#E4E1D8; --bg:#F6F4EF; --card:#FFFFFF; --cream:#F3EEE3;
+  --late:#C2410C; --ok:#15803D; --accent:#2F5BEA;
+  --s-gris:#EEEEEE; --s-bleu:#DCEBFF; --s-jaune:#FFF2C2; --s-orange:#FFE0B8; --s-vert:#C9F2D4; --s-rouge:#F8D0D0;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+header{background:var(--navy);color:#F3EEE3;padding:14px max(16px,env(safe-area-inset-left)) 0;position:sticky;top:0;z-index:5}
+.top{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.brand{font-weight:700;letter-spacing:.06em;font-size:15px;margin-right:auto}
+.brand small{display:block;font-weight:400;letter-spacing:.02em;color:#B9B3A6;font-size:12px}
+.search{flex:1 1 220px;max-width:340px;background:#1A2336;border:1px solid #2A3550;color:#F3EEE3;border-radius:8px;padding:8px 10px}
+.search::placeholder{color:#8F98AB}
+.btn{border:0;border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:600}
+.btn-primary{background:#F3EEE3;color:var(--navy)}
+.btn-ghost{background:transparent;border:1px solid var(--line)}
+.btn-danger{background:#FDECEC;color:#9B1C1C}
+.tabs{display:flex;gap:4px;margin-top:12px}
+.tab{background:transparent;border:0;color:#B9B3A6;padding:10px 14px;border-radius:8px 8px 0 0;cursor:pointer;font-weight:600}
+.tab[aria-selected="true"]{background:var(--bg);color:var(--navy)}
+main{padding:16px max(16px,env(safe-area-inset-left)) 40px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.bar select{border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:#fff}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.kpi b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.kpi span{color:var(--muted);font-size:12px}
+.kpi.alert b{color:var(--late)}
+.todo{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:14px}
+.todo h2{font-size:13px;margin:0 0 6px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.todo ul{margin:0;padding:0;list-style:none;display:grid;gap:4px}
+.todo li{display:flex;gap:8px;align-items:baseline;cursor:pointer;padding:3px 4px;border-radius:6px}
+.todo li:hover{background:var(--cream)}
+.todo time{font-variant-numeric:tabular-nums;font-size:12px;color:var(--muted);min-width:78px}
+.todo time.late{color:var(--late);font-weight:600}
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(240px,1fr);gap:12px;overflow-x:auto;padding-bottom:8px}
+.col{background:#ECE9E1;border-radius:12px;min-height:200px;display:flex;flex-direction:column}
+.col h3{margin:0;padding:10px 12px;border-radius:12px 12px 0 0;font-size:13px;display:flex;justify-content:space-between;gap:8px}
+.col h3 small{font-weight:400;color:#475467;font-variant-numeric:tabular-nums}
+.col .cards{padding:8px;display:grid;gap:8px;align-content:start;flex:1}
+.col.over{outline:2px dashed var(--accent);outline-offset:-4px}
+.card{background:var(--card);border-radius:10px;padding:10px 12px;border-left:4px solid var(--c);box-shadow:0 1px 2px rgba(16,24,40,.06);cursor:grab}
+.card:active{cursor:grabbing}
+.card h4{margin:0 0 2px;font-size:14px}
+.card p{margin:0;color:var(--muted);font-size:12px}
+.card .row{display:flex;justify-content:space-between;gap:8px;margin-top:6px;font-size:12px}
+.card .val{font-weight:700;font-variant-numeric:tabular-nums}
+.card .next{margin-top:6px;font-size:12px;background:var(--cream);border-radius:6px;padding:4px 6px}
+.card .next.late{background:#FDECEC;color:var(--late)}
+.chip{font-size:11px;border-radius:99px;padding:1px 7px;background:#EEF2FF;color:#3730A3}
+.chip.ag{background:#ECFDF3;color:#05603A}
+.empty{color:var(--muted);font-size:12px;text-align:center;padding:12px}
+/* Panneau de fiche */
+.scrim{position:fixed;inset:0;background:rgba(11,18,32,.35);z-index:9}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:#fff;z-index:10;display:flex;flex-direction:column;box-shadow:-8px 0 24px rgba(0,0,0,.15)}
+.drawer header{position:static;padding:16px 18px;display:flex;justify-content:space-between;align-items:center}
+.drawer header h2{margin:0;font-size:16px}
+.drawer form{padding:16px 18px;overflow:auto;display:grid;gap:10px;flex:1}
+.drawer label{display:grid;gap:3px;font-size:12px;color:var(--muted)}
+.drawer input,.drawer select,.drawer textarea{border:1px solid var(--line);border-radius:8px;padding:8px 10px;color:var(--ink);font-size:14px;width:100%}
+.drawer textarea{min-height:90px;resize:vertical}
+.statuts{display:flex;flex-wrap:wrap;gap:6px}
+.statuts button{border:1px solid var(--line);border-radius:99px;padding:5px 10px;cursor:pointer;background:var(--c)}
+.statuts button[aria-pressed="true"]{outline:2px solid var(--navy)}
+.drawer footer{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:8px 14px;border-radius:8px;z-index:20}
+.note{color:var(--muted);font-size:12px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:640px){.board{grid-auto-columns:82%}.kpi b{font-size:19px}}
 </style>
 </head>
 <body>
+<header>
+  <div class="top">
+    <div class="brand">NFC SHERBROOKE<small>CRM de l'agence</small></div>
+    <input id="q" class="search" type="search" placeholder="Rechercher un nom, un courriel, une note…" aria-label="Rechercher">
+    <button id="add" class="btn btn-primary" type="button">+ Ajouter</button>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tab-Prospects" aria-selected="true" type="button">Mes ventes</button>
+    <button class="tab" role="tab" id="tab-Leads" aria-selected="false" type="button">Leads des clients</button>
+  </nav>
+</header>
 <main>
-  <img src="/img/logo-80.png" alt="NFC Sherbrooke">
-  <h1>CRM NFC Sherbrooke</h1>
-  <p>Accès réservé. Connectez-vous avec le compte Google de l'agence.</p>
-  <a class="bouton" id="ouvrir" href="https://script.google.com/macros/s/AKfycbzS2NOGHsXhPh5f_YmZE1x4nE0-EfIui1jg3aSEIQw11pIT5rkPFiUNVf3Qd9hyjoVd/exec">Ouvrir le CRM</a>
+  <div class="bar" id="bar"></div>
+  <section class="kpis" id="kpis" aria-label="Chiffres"></section>
+  <section class="todo" id="todo" hidden><h2>À faire</h2><ul id="todoList"></ul></section>
+  <section class="board" id="board" aria-label="Pipeline"></section>
+  <p class="note" id="note"></p>
 </main>
+<div id="toast" class="toast" hidden></div>
+
+<script>
+// ---------------------------------------------------------------- Configuration
+var VUES = {
+  Prospects: {
+    statut: 'Statut', titre: 'Entreprise', sous: 'Contact', valeur: 'Valeur $', next: 'Prochaine action',
+    nextDate: 'Date prochaine action',
+    statuts: [['À contacter','--s-gris'],['Contacté','--s-bleu'],['Proposition envoyée','--s-jaune'],
+              ['Rendez-vous','--s-orange'],['Gagné','--s-vert'],['Perdu','--s-rouge']],
+    champs: [['Entreprise','text'],['Contact','text'],['Courriel','email'],['Téléphone','tel'],
+             ['Offre','select',['Plaques','Agence']],['Valeur $','number'],['Mensuel ?','select',['Non','Oui']],
+             ['Dernier contact','date'],['Prochaine action','text'],['Date prochaine action','date'],['Notes','textarea']]
+  },
+  Leads: {
+    statut: 'statut', titre: 'nom', sous: 'service', valeur: 'montant_soumission', next: 'prochaine_action',
+    nextDate: 'date_relance',
+    statuts: [['nouveau','--s-gris'],['rappele','--s-bleu'],['rdv','--s-orange'],['soumission','--s-jaune'],
+              ['gagne','--s-vert'],['perdu','--s-rouge']],
+    noms: {nouveau:'Nouveau', rappele:'Rappelé', rdv:'Rendez-vous', soumission:'Soumission', gagne:'Gagné', perdu:'Perdu'},
+    champs: [['entreprise','client'],['nom','text'],['telephone','tel'],
+             ['source','select',['appel','formulaire','pub Facebook','pub Google','texto','référence','autre']],
+             ['service','text'],['montant_soumission','number'],['montant_signe','number'],
+             ['prochaine_action','text'],['date_relance','date'],['adresse','text'],['urgence','text'],['notes','textarea']]
+  }
+};
+var LIBELLES = {montant_soumission:'Montant de la soumission $', montant_signe:'Montant signé $', prochaine_action:'Prochaine action',
+  date_relance:'Date de relance', telephone:'Téléphone', entreprise:'Client', nom:'Nom', source:'Source', service:'Service',
+  adresse:'Adresse', urgence:'Urgence', notes:'Notes'};
+
+var etat = {vue: 'Prospects', data: null, q: '', filtre: {}};
+
+// ---------------------------------------------------------------- Accès aux données
+// Le CRM lit le Google Sheets par l'appli Apps Script publique, sans cookies Google :
+// il marche même quand plusieurs comptes Google sont connectés. La clé secrète est après le # du lien.
+var API = 'https://script.google.com/macros/s/AKfycbwkqUWmXXD9bigG7UJVSM0q36Ql_h7wo990kc0kbhXoU8dYZN9liSfSjBtOXbf204s/exec';
+var CLE = (location.hash || '').replace(/^#/, '').replace(/[^A-Za-z0-9]/g, '');
+try {
+  if (CLE) localStorage.setItem('nfc_crm', CLE);
+  else CLE = localStorage.getItem('nfc_crm') || '';
+} catch (e) {}
+if (location.hash) { try { history.replaceState(null, '', location.pathname); } catch (e) {} }
+var hasGAS = true;
+function appel(fn, args) {
+  if (CLE.length < 32) return Promise.reject(new Error('ouvre ton lien personnel du CRM (celui qui finit par #...).'));
+  return fetch(API, {method: 'POST', credentials: 'omit', headers: {'Content-Type': 'text/plain;charset=utf-8'},
+    body: JSON.stringify({fn: fn, args: args || [], p: CLE})})
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      if (!j.ok) {
+        if (/Accès réservé/.test(j.erreur || '')) { try { localStorage.removeItem('nfc_crm'); } catch (e) {} }
+        throw new Error(j.erreur || 'erreur inconnue');
+      }
+      return j.data;
+    });
+}
+
+// Données d'exemple pour l'aperçu hors Google (jamais utilisées dans l'appli installée)
+var DEMO_DATA = {
+  aujourdhui: new Date().toISOString().slice(0,10),
+  clients: ['Démo NFC Sherbrooke','Salon de barbier Original'],
+  Prospects: {lignes: [
+    {_row:2,'Entreprise':'Exemple : IRIS Sherbrooke','Contact':'Marthe Bouchard','Offre':'Plaques','Statut':'Gagné','Valeur $':150,'Mensuel ?':'Non','Prochaine action':'Rencontre résultats','Date prochaine action':'2026-11-26','Notes':''},
+    {_row:3,'Entreprise':'Exemple : PFK','Contact':'Ange-Marie','Offre':'Plaques','Statut':'Proposition envoyée','Valeur $':600,'Mensuel ?':'Non','Prochaine action':'Relancer','Date prochaine action':'2026-11-10'},
+    {_row:4,'Entreprise':'Exemple : Rodrigo construction','Contact':'Rodrigo','Offre':'Agence','Statut':'Rendez-vous','Valeur $':1000,'Mensuel ?':'Oui','Prochaine action':'Recevoir ses infos','Date prochaine action':'2026-11-19'},
+    {_row:5,'Entreprise':'Exemple : Salon de barbier','Offre':'Agence','Statut':'À contacter','Valeur $':397,'Mensuel ?':'Oui','Prochaine action':'Démo texto'}
+  ]},
+  Leads: {lignes: [
+    {_row:2,date:'2026-11-12 10:02',entreprise:'Démo NFC Sherbrooke',nom:'Exemple : Julie T.',telephone:'+18195550101',source:'pub Facebook',service:'Toiture',statut:'soumission',montant_soumission:6500,prochaine_action:'Relancer la soumission',date_relance:'2026-11-15'},
+    {_row:3,date:'2026-11-12 14:30',entreprise:'Démo NFC Sherbrooke',nom:'Exemple : Marc L.',telephone:'+18195550102',source:'appel',service:'Patio',statut:'gagne',montant_soumission:5000,montant_signe:5000}
+  ]}
+};
+var DEMO = {
+  tout: function(){ return JSON.parse(JSON.stringify(DEMO_DATA)); },
+  modifier: function(nom,row,champs){ var l=DEMO_DATA[nom].lignes.find(function(x){return x._row===row;}); Object.assign(l,champs); return true; },
+  ajouter: function(nom,champs){ var row=DEMO_DATA[nom].lignes.length+2; DEMO_DATA[nom].lignes.push(Object.assign({_row:row},champs)); return row; }
+};
+
+// ---------------------------------------------------------------- Utilitaires
+function $(id){ return document.getElementById(id); }
+function el(tag, attrs, kids){
+  var e = document.createElement(tag);
+  Object.keys(attrs||{}).forEach(function(k){
+    if (k === 'text') e.textContent = attrs[k];
+    else if (k === 'style') e.setAttribute('style', attrs[k]);
+    else if (k.slice(0,2) === 'on') e.addEventListener(k.slice(2), attrs[k]);
+    else e.setAttribute(k, attrs[k]);
+  });
+  (kids||[]).forEach(function(c){ if (c) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+  return e;
+}
+function nombre(v){ var n = parseFloat(String(v).replace(/[^\d.,-]/g,'').replace(',','.')); return isNaN(n) ? 0 : n; }
+function argent(n){ return Math.round(n).toLocaleString('fr-CA') + ' $'; }
+function jour(d){ return String(d||'').slice(0,10); }
+function enRetard(d){ return d && jour(d) < etat.data.aujourdhui; }
+function libStatut(v, s){ return (v.noms && v.noms[s]) || s; }
+function toast(t){ var e=$('toast'); e.textContent=t; e.hidden=false; clearTimeout(toast.t); toast.t=setTimeout(function(){e.hidden=true;},2200); }
+
+// ---------------------------------------------------------------- Rendu
+function lignes(){
+  var v = VUES[etat.vue], q = etat.q.toLowerCase();
+  return etat.data[etat.vue].lignes.filter(function(l){
+    if (etat.vue === 'Leads' && etat.filtre.client && l.entreprise !== etat.filtre.client) return false;
+    if (etat.vue === 'Prospects' && etat.filtre.offre && l['Offre'] !== etat.filtre.offre) return false;
+    if (!q) return true;
+    return Object.keys(l).some(function(k){ return String(l[k]).toLowerCase().indexOf(q) >= 0; });
+  });
+}
+
+function rendreBarre(){
+  var bar = $('bar'); bar.replaceChildren();
+  if (etat.vue === 'Prospects') {
+    var s = el('select', {'aria-label':'Offre', id:'fOffre'}, [el('option',{value:'',text:'Toutes les offres'}),
+      el('option',{value:'Plaques',text:'Plaques NFC'}), el('option',{value:'Agence',text:'Agence'})]);
+    s.value = etat.filtre.offre || '';
+    s.onchange = function(){ etat.filtre.offre = s.value; rendre(); };
+    bar.appendChild(s);
+  } else {
+    var c = el('select', {'aria-label':'Client', id:'fClient'}, [el('option',{value:'',text:'Tous les clients'})]
+      .concat(etat.data.clients.map(function(n){ return el('option',{value:n,text:n}); })));
+    c.value = etat.filtre.client || '';
+    c.onchange = function(){ etat.filtre.client = c.value; rendre(); };
+    bar.appendChild(c);
+  }
+}
+
+function rendreKpis(L){
+  var v = VUES[etat.vue], k = $('kpis'); k.replaceChildren();
+  var gagne = v.statuts[4][0], perdu = v.statuts[5][0];
+  var enCours = L.filter(function(l){ return l[v.statut] !== gagne && l[v.statut] !== perdu; });
+  var gagnes = L.filter(function(l){ return l[v.statut] === gagne; });
+  var perdus = L.filter(function(l){ return l[v.statut] === perdu; });
+  var retard = enCours.filter(function(l){ return enRetard(l[v.nextDate]); });
+  var taux = gagnes.length + perdus.length ? Math.round(100 * gagnes.length / (gagnes.length + perdus.length)) + ' %' : '—';
+  var items;
+  if (etat.vue === 'Prospects') {
+    var mensuel = gagnes.filter(function(l){ return l['Mensuel ?'] === 'Oui'; }).reduce(function(s,l){ return s + nombre(l[v.valeur]); }, 0);
+    items = [
+      [enCours.length + ' en cours', argent(enCours.reduce(function(s,l){ return s + nombre(l[v.valeur]); },0)) + ' possibles'],
+      [argent(gagnes.reduce(function(s,l){ return s + nombre(l[v.valeur]); },0)), gagnes.length + ' vente(s) gagnée(s)'],
+      [argent(mensuel), 'revenu mensuel signé'],
+      [taux, 'taux de conclusion'],
+      [String(retard.length), 'relance(s) en retard', retard.length > 0]
+    ];
+  } else {
+    var signe = gagnes.reduce(function(s,l){ return s + nombre(l.montant_signe || l.montant_soumission); }, 0);
+    items = [
+      [String(L.length), 'leads reçus'],
+      [String(L.filter(function(l){ return l.statut === 'soumission'; }).length), 'soumissions en attente'],
+      [String(gagnes.length), 'contrats signés'],
+      [argent(signe), 'montant signé'],
+      [taux, 'taux de signature'],
+      [String(retard.length), 'relance(s) en retard', retard.length > 0]
+    ];
+  }
+  items.forEach(function(it){ k.appendChild(el('div',{class:'kpi' + (it[2] ? ' alert' : '')},[el('b',{text:it[0]}), el('span',{text:it[1]})])); });
+}
+
+function rendreTodo(L){
+  var v = VUES[etat.vue], gagne = v.statuts[4][0], perdu = v.statuts[5][0];
+  var t = L.filter(function(l){ return l[v.nextDate] && jour(l[v.nextDate]) <= etat.data.aujourdhui && l[v.statut] !== gagne && l[v.statut] !== perdu; })
+    .sort(function(a,b){ return jour(a[v.nextDate]) < jour(b[v.nextDate]) ? -1 : 1; });
+  var ul = $('todoList'); ul.replaceChildren();
+  $('todo').hidden = !t.length;
+  t.forEach(function(l){
+    var d = jour(l[v.nextDate]);
+    ul.appendChild(el('li',{onclick:function(){ ouvrir(l); }},[
+      el('time',{class: d < etat.data.aujourdhui ? 'late' : '', text: d < etat.data.aujourdhui ? 'En retard' : "Aujourd'hui"}),
+      el('span',{text:(l[v.titre] || '(sans nom)') + ' : ' + (l[v.next] || 'faire le suivi')})
+    ]));
+  });
+}
+
+function carte(l){
+  var v = VUES[etat.vue];
+  var couleur = (v.statuts.find(function(s){ return s[0] === l[v.statut]; }) || v.statuts[0])[1];
+  var c = el('article',{class:'card', draggable:'true', tabindex:'0', style:'--c:var(' + couleur + ')',
+    onclick:function(){ ouvrir(l); }, onkeydown:function(e){ if (e.key === 'Enter') ouvrir(l); },
+    ondragstart:function(e){ e.dataTransfer.setData('text/plain', String(l._row)); }});
+  c.appendChild(el('h4',{text: l[v.titre] || '(sans nom)'}));
+  var sous = etat.vue === 'Prospects' ? l['Contact'] : [l.entreprise, l.service].filter(Boolean).join(' · ');
+  if (sous) c.appendChild(el('p',{text:sous}));
+  var row = el('div',{class:'row'});
+  if (etat.vue === 'Prospects' && l['Offre']) row.appendChild(el('span',{class:'chip' + (l['Offre'] === 'Agence' ? ' ag' : ''), text: l['Offre'] + (l['Mensuel ?'] === 'Oui' ? ' · mensuel' : '')}));
+  if (etat.vue === 'Leads' && l.source) row.appendChild(el('span',{class:'chip', text:l.source}));
+  if (nombre(l[v.valeur])) row.appendChild(el('span',{class:'val', text: argent(nombre(l[v.valeur]))}));
+  if (row.childNodes.length) c.appendChild(row);
+  if (l[v.next] || l[v.nextDate]) {
+    var late = enRetard(l[v.nextDate]) && ['Gagné','Perdu','gagne','perdu'].indexOf(l[v.statut]) < 0;
+    c.appendChild(el('div',{class:'next' + (late ? ' late' : ''), text:(l[v.next] || 'Suivi') + (l[v.nextDate] ? ' · ' + jour(l[v.nextDate]) : '')}));
+  }
+  return c;
+}
+
+function rendreBoard(L){
+  var v = VUES[etat.vue], b = $('board'); b.replaceChildren();
+  v.statuts.forEach(function(s){
+    var items = L.filter(function(l){ return (l[v.statut] || v.statuts[0][0]) === s[0]; });
+    var total = items.reduce(function(t,l){ return t + nombre(l[v.valeur]); }, 0);
+    var zone = el('div',{class:'cards'});
+    items.forEach(function(l){ zone.appendChild(carte(l)); });
+    if (!items.length) zone.appendChild(el('p',{class:'empty', text:'Glissez une carte ici'}));
+    var col = el('section',{class:'col', 'aria-label': libStatut(v, s[0]),
+      ondragover:function(e){ e.preventDefault(); col.classList.add('over'); },
+      ondragleave:function(){ col.classList.remove('over'); },
+      ondrop:function(e){ e.preventDefault(); col.classList.remove('over'); changerStatut(Number(e.dataTransfer.getData('text/plain')), s[0]); }},
+      [el('h3',{style:'background:var(' + s[1] + ')'},[el('span',{text:libStatut(v, s[0])}), el('small',{text: items.length + (total ? ' · ' + argent(total) : '')})]), zone]);
+    b.appendChild(col);
+  });
+}
+
+function rendre(){
+  ['Prospects','Leads'].forEach(function(n){ $('tab-' + n).setAttribute('aria-selected', String(n === etat.vue)); });
+  rendreBarre();
+  var L = lignes();
+  rendreKpis(L); rendreTodo(L); rendreBoard(L);
+  $('note').textContent = hasGAS ? 'Les données viennent de ton Google Sheets « CRM NFC Sherbrooke ».' :
+    "Aperçu avec des exemples. Installé dans Google Sheets, l'appli affiche tes vraies données.";
+}
+
+// ---------------------------------------------------------------- Actions
+function changerStatut(row, statut){
+  var v = VUES[etat.vue];
+  var l = etat.data[etat.vue].lignes.find(function(x){ return x._row === row; });
+  if (!l || l[v.statut] === statut) return;
+  var avant = l[v.statut];
+  l[v.statut] = statut; rendre();
+  var champs = {}; champs[v.statut] = statut;
+  if (etat.vue === 'Prospects') champs['Dernier contact'] = etat.data.aujourdhui;
+  appel('modifier', [etat.vue, row, champs]).then(function(){ toast('Statut : ' + libStatut(v, statut)); })
+    .catch(function(err){ l[v.statut] = avant; rendre(); toast('Pas enregistré : ' + err.message); });
+}
+
+function ouvrir(l){
+  var v = VUES[etat.vue], neuf = !l;
+  l = l || {};
+  var scrim = el('div',{class:'scrim'});
+  var form = el('form',{id:'fiche'});
+  var statutActuel = l[v.statut] || v.statuts[0][0];
+  var pills = el('div',{class:'statuts', role:'group', 'aria-label':'Statut'});
+  v.statuts.forEach(function(s){
+    var b = el('button',{type:'button', style:'--c:var(' + s[1] + ')', 'aria-pressed': String(s[0] === statutActuel), text: libStatut(v, s[0]),
+      onclick:function(){ statutActuel = s[0]; [].forEach.call(pills.children, function(x){ x.setAttribute('aria-pressed', String(x === b)); }); }});
+    pills.appendChild(b);
+  });
+  form.appendChild(el('label',{},['Statut', pills]));
+  v.champs.forEach(function(c, i){
+    var nom = c[0], type = c[1], id = 'f' + i, input;
+    if (type === 'textarea') input = el('textarea',{id:id});
+    else if (type === 'select' || type === 'client') {
+      var opts = type === 'client' ? etat.data.clients : c[2];
+      input = el('select',{id:id},[el('option',{value:'',text:'—'})].concat(opts.map(function(o){ return el('option',{value:o,text:o}); })));
+    } else input = el('input',{id:id, type:type === 'number' ? 'number' : type, step: type === 'number' ? 'any' : null});
+    if (type === 'number') input.setAttribute('inputmode','decimal');
+    var val = l[nom] === undefined ? '' : l[nom];
+    input.value = type === 'date' ? jour(val) : val;
+    if (neuf && nom === 'entreprise' && etat.filtre.client) input.value = etat.filtre.client;
+    input.dataset.champ = nom;
+    form.appendChild(el('label',{for:id},[LIBELLES[nom] || nom, input]));
+  });
+  var fermer = function(){ scrim.remove(); drawer.remove(); };
+  var enregistrer = function(e){
+    if (e) e.preventDefault();
+    var champs = {}; champs[v.statut] = statutActuel;
+    form.querySelectorAll('[data-champ]').forEach(function(i){ champs[i.dataset.champ] = i.value; });
+    if (!champs[v.titre] && !champs.telephone) { toast('Ajoute au moins un nom.'); return; }
+    if (neuf) {
+      if (etat.vue === 'Leads') { champs.date = etat.data.aujourdhui; champs.date_statut = etat.data.aujourdhui; if (!champs.source) champs.source = 'autre'; }
+      appel('ajouter', [etat.vue, champs]).then(function(row){ etat.data[etat.vue].lignes.push(Object.assign({_row:row}, champs)); rendre(); toast('Ajouté'); fermer(); })
+        .catch(function(err){ toast('Pas enregistré : ' + err.message); });
+    } else {
+      appel('modifier', [etat.vue, l._row, champs]).then(function(){ Object.assign(l, champs); rendre(); toast('Enregistré'); fermer(); })
+        .catch(function(err){ toast('Pas enregistré : ' + err.message); });
+    }
+  };
+  form.addEventListener('submit', enregistrer);
+  var actions = [el('button',{class:'btn btn-ghost', type:'button', text:'Annuler', onclick:fermer})];
+  if (!neuf && l.telephone) actions.unshift(el('span',{class:'note', style:'margin-right:auto', text:'Tél. ' + l.telephone}));
+  actions.push(el('button',{class:'btn btn-primary', type:'submit', form:'fiche', text: neuf ? 'Ajouter' : 'Enregistrer', style:'background:var(--navy);color:#fff'}));
+  var drawer = el('aside',{class:'drawer', role:'dialog', 'aria-modal':'true', 'aria-label':'Fiche'},[
+    el('header',{},[el('h2',{text: neuf ? (etat.vue === 'Prospects' ? 'Nouveau prospect' : 'Nouveau lead') : (l[v.titre] || 'Fiche')}),
+      el('button',{class:'btn btn-ghost', type:'button', 'aria-label':'Fermer', text:'✕', onclick:fermer, style:'color:#F3EEE3;border-color:#2A3550'})]),
+    form, el('footer',{}, actions)]);
+  scrim.onclick = fermer;
+  document.addEventListener('keydown', function esc(e){ if (e.key === 'Escape') { fermer(); document.removeEventListener('keydown', esc); } });
+  document.body.append(scrim, drawer);
+  var first = form.querySelector('input,select,textarea'); if (first) first.focus();
+}
+
+// ---------------------------------------------------------------- Démarrage
+['Prospects','Leads'].forEach(function(n){ $('tab-' + n).onclick = function(){ etat.vue = n; rendre(); }; });
+$('q').oninput = function(e){ etat.q = e.target.value; rendre(); };
+$('add').onclick = function(){ ouvrir(null); };
+appel('tout').then(function(d){ etat.data = d; rendre(); })
+  .catch(function(err){ $('note').textContent = 'Impossible de lire le classeur : ' + err.message; });
+</script>
 </body>
 </html>
