@@ -506,7 +506,7 @@ a.hero-rating{display:inline-flex}
 .case-sec h2{font-size:clamp(36px,5vw,58px)}
 .case{margin-top:36px;display:grid;grid-template-columns:1.1fr .9fr;gap:0;overflow:hidden;border-radius:30px;background:radial-gradient(70% 60% at 100% 0%,rgba(47,107,255,.45),transparent 70%),linear-gradient(160deg,var(--navy-dark),var(--navy));color:#fff;box-shadow:var(--shadow)}
 .case-ph{display:block;min-height:100%;background:#111}
-.case-ph img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.case-ph img{width:100%;height:100%;object-fit:cover;object-position:left top;display:block}
 .case-txt{padding:34px 32px;display:flex;flex-direction:column;gap:14px}
 .case-txt h3{font-family:var(--font-display);font-weight:650;font-size:clamp(30px,3.4vw,42px);line-height:1.05;margin:0;color:#fff}
 .case-txt p{margin:0;color:rgba(255,255,255,.85)}
